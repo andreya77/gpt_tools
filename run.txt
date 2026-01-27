@@ -1,0 +1,28 @@
+#
+# partition_info: print partition info (location, size, name, guid, guid_type, attributes)
+# disk_info: print disk info (disk_len, number_of_partition)
+# copy_partition_table: copies/install partition table from disk1 to disk2 (both copies)
+# move_partition: copies partition
+#
+(start0, len0) = partition_info(disk0, 0)
+(start1, len1) = partition_info(disk0, 1)
+(start2, len2) = partition_info(disk0, 2)
+(start3, len3) = partition_info(disk0, 3)
+(start4, len4) = partition_info(disk0, 4)
+
+(disk0_len, partition_count) = disk_info(disk0)
+(disk1_len, partition_count) = disk_info(disk1)
+
+extra_size=$((disk1_len - disk0_len))
+extra_part_size1=$((extra_size / 2))
+extra_part_size2=$((extra_size - extra_part_size1))
+
+copy_partition_table(disk0, disk1)
+expand_partition disk1 2 $extra_part_size1
+expand_partition disk1 5 $extra_part_size2
+
+clone_part disk0 disk1 0
+clone_part disk0 disk1 1
+clone_part disk0 disk1 2
+clone_part disk0 disk1 3
+clone_part disk0 disk1 4
